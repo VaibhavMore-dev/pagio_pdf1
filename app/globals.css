@@ -1,0 +1,831 @@
+@import "tailwindcss";
+
+/*
+ * Reset Tailwind v4 default theme so raw palette colours, fonts, radii,
+ * and shadows cannot slip into components. Only Pagio Neumorphic tokens exist.
+ */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Pagio core locked palette + derived Paper Universe tones */
+  --color-desk: #ECEDEF;
+  --color-ivory: #F5F3EC;
+  --color-stone: #F0F0EA;
+  --color-soft-white: #FAFAF8;
+  --color-teal-pale: #F3F8F7;
+  --color-teal-soft: #E8F2F0;
+  --color-teal-muted: #C8DCDA;
+  --color-surface: #F7F8F7;
+  --color-surface-muted: #E9EBE9;
+  --color-paper: #FFFFFF;
+  --color-ink: #17191C;
+  --color-ink-muted: #5C6066;
+  --color-ink-subtle: #666B71;
+
+  --color-hairline: #E1E2DC;
+  --color-hairline-strong: rgba(23, 25, 28, 0.16);
+  --color-hairline-teal: rgba(11, 107, 112, 0.20);
+
+  --color-accent: #0B6B70;
+  --color-accent-end: #147B77;
+  --color-accent-light: #348D85;
+  --color-accent-pressed: #08555A;
+  --color-accent-soft: rgba(11, 107, 112, 0.08);
+  --color-surface-teal: #F3F8F7;
+  --color-surface-subtle: #F4F5F2;
+
+  --color-success: #1F7A3D;
+  --color-success-soft: #EDF5F0;
+  --color-danger: #C4271D;
+  --color-danger-soft: #FAEFEE;
+  --color-scrim: rgba(23, 25, 28, 0.42);
+
+  /* Typography — Hanken Grotesk self-hosted */
+  --font-sans: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, sans-serif;
+
+  /* Coherent geometry & radius tokens */
+  --radius-sheet: 2px;
+  --radius-control: 9px;
+  --radius-input: 11px;
+  --radius-button: 12px;
+  --radius-panel: 16px;
+  --radius-workspace: 20px;
+  --radius-bottom-sheet: 22px;
+
+  /* Paper & document separation shadow (keeps photos/sheets clear, never embossed) */
+  --shadow-sheet: 0 2px 6px rgba(23, 25, 28, 0.08), 0 18px 38px rgba(23, 25, 28, 0.11);
+
+  /* Unified Neumorphic dual-direction shadow system (top-left light, bottom-right shadow) */
+  --shadow-neu-raised: -6px -6px 14px rgba(255, 255, 255, 0.88), 6px 6px 14px rgba(145, 156, 166, 0.22);
+  --shadow-neu-raised-sm: -3px -3px 8px rgba(255, 255, 255, 0.90), 3px 4px 10px rgba(145, 156, 166, 0.19);
+  --shadow-neu-raised-lg: -8px -8px 22px rgba(255, 255, 255, 0.90), 10px 12px 30px rgba(120, 138, 146, 0.20);
+  --shadow-neu-inset: inset 3px 3px 7px rgba(145, 156, 166, 0.18), inset -3px -3px 7px rgba(255, 255, 255, 0.88);
+  --shadow-neu-inset-sm: inset 2px 2px 5px rgba(145, 156, 166, 0.18), inset -2px -2px 5px rgba(255, 255, 255, 0.88);
+  --shadow-neu-teal: -3px -3px 9px rgba(255, 255, 255, 0.88), 4px 7px 18px rgba(11, 107, 112, 0.26);
+  --shadow-neu-teal-hover: -4px -4px 11px rgba(255, 255, 255, 0.92), 6px 10px 24px rgba(11, 107, 112, 0.34);
+  --shadow-neu-teal-pressed: inset 2px 2px 6px rgba(4, 42, 45, 0.38), inset -2px -2px 5px rgba(52, 141, 133, 0.20);
+}
+
+:root {
+  --ease-pagio: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 120ms;
+  --dur-focus: 150ms;
+  --dur-drag: 160ms;
+  --dur-hover: 170ms;
+  --dur-card: 190ms;
+  --dur-accordion: 210ms;
+  --dur-panel: 220ms;
+  --dur-std: 200ms;
+  --dur-major: 260ms;
+  --dur-sheet: 280ms;
+
+  /* Translucent bar fallbacks harmonized with warm ivory-stone atmosphere */
+  --bar-bg-solid: #F3F2EC;
+  --bar-bg-translucent: rgba(243, 242, 236, 0.84);
+  --header-bg-solid: #F5F3EC;
+  --header-bg-translucent: rgba(245, 243, 236, 0.78);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-desk);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--color-desk);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.03125rem;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  summary,
+  input,
+  select {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    transition: outline-offset var(--dur-focus) var(--ease-pagio);
+  }
+}
+
+/* ==========================================================================
+ * Typography Hierarchy — Hanken Grotesk (weights 400–700)
+ * ========================================================================== */
+.type-display {
+  font-size: clamp(1.95rem, 4.9vw, 3.55rem);
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+.type-lead {
+  font-size: clamp(1.0625rem, 1.45vw, 1.28125rem);
+  line-height: 1.5;
+  font-weight: 450;
+  letter-spacing: -0.008em;
+}
+
+.type-title {
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  line-height: 1.15;
+  font-weight: 680;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.type-drop-heading {
+  font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+  line-height: 1.18;
+  font-weight: 660;
+  letter-spacing: -0.018em;
+}
+
+.type-heading {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 640;
+  letter-spacing: -0.014em;
+}
+
+@media (min-width: 640px) {
+  .type-heading {
+    font-size: 1.375rem;
+    line-height: 1.28;
+  }
+}
+
+.type-body {
+  font-size: 1.03125rem;
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+.type-control {
+  font-size: 0.96875rem;
+  line-height: 1.25rem;
+  font-weight: 580;
+}
+
+.type-caption {
+  font-size: 0.875rem;
+  line-height: 1.35rem;
+  font-weight: 460;
+}
+
+.pagio-accent-text {
+  color: var(--color-accent);
+  background-image: linear-gradient(125deg, #0B6B70 0%, #147B77 58%, #348D85 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ==========================================================================
+ * Core Neumorphic Surface Utilities
+ * ========================================================================== */
+.pagio-neu-raised {
+  background-color: var(--color-surface);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: var(--shadow-neu-raised);
+}
+
+.pagio-neu-raised-sm {
+  background-color: var(--color-surface);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: var(--shadow-neu-raised-sm);
+}
+
+.pagio-neu-raised-lg {
+  background-color: var(--color-surface);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow: var(--shadow-neu-raised-lg);
+}
+
+.pagio-neu-inset {
+  background-color: var(--color-surface-subtle);
+  border: 1px solid rgba(230, 233, 234, 0.85);
+  box-shadow: var(--shadow-neu-inset);
+}
+
+.pagio-neu-inset-sm {
+  background-color: var(--color-surface-muted);
+  border: 1px solid rgba(230, 233, 234, 0.75);
+  box-shadow: var(--shadow-neu-inset-sm);
+}
+
+/* Document sheet shadow helper (used by PdfPreview & PaperSheet) */
+.pagio-sheet-shadow {
+  box-shadow: var(--shadow-sheet);
+}
+
+/* Recessed segmented track / tab well */
+.pagio-neu-track {
+  background-color: var(--color-surface-muted);
+  border: 1px solid rgba(23, 25, 28, 0.04);
+  box-shadow: var(--shadow-neu-inset-sm);
+}
+
+/* Active raised pill inside recessed tracks */
+.pagio-neu-chip-active {
+  background-color: var(--color-paper);
+  color: var(--color-accent);
+  font-weight: 600;
+  border: 1px solid rgba(11, 107, 112, 0.14);
+  box-shadow: var(--shadow-neu-raised-sm);
+}
+
+/* Recessed input field wrapper */
+.pagio-neu-input {
+  background-color: var(--color-surface-subtle);
+  border: 1px solid rgba(23, 25, 28, 0.07);
+  box-shadow: var(--shadow-neu-inset-sm);
+  transition:
+    border-color var(--dur-focus) var(--ease-pagio),
+    background-color var(--dur-focus) var(--ease-pagio);
+}
+
+.pagio-neu-input:focus-within {
+  background-color: var(--color-paper);
+  border-color: var(--color-accent);
+}
+
+/* Subtle top/bottom bar glass with soft elevated boundary */
+.pagio-bar {
+  background-color: var(--bar-bg-solid);
+  box-shadow: 0 2px 10px rgba(174, 174, 192, 0.12);
+}
+
+.pagio-header-glass {
+  background-color: var(--header-bg-solid);
+  box-shadow: 0 4px 16px rgba(174, 174, 192, 0.14);
+}
+
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .pagio-bar {
+    background-color: var(--bar-bg-translucent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  .pagio-header-glass {
+    background-color: var(--header-bg-translucent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+}
+
+/* Subtle atmospheric Paper Universe environments (warm ivory -> stone -> paper grey + faint teal haze) */
+.pagio-hero-atmosphere {
+  background-color: #F0F0EA;
+  background-image:
+    radial-gradient(ellipse 58% 46% at 84% 18%, rgba(11, 107, 112, 0.08) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 42% at 14% 78%, rgba(200, 220, 218, 0.44) 0%, transparent 64%),
+    radial-gradient(ellipse 46% 36% at 48% 8%, rgba(255, 255, 255, 0.72) 0%, transparent 62%),
+    linear-gradient(180deg, #F5F3EC 0%, #F0F0EA 48%, #ECEDEF 100%);
+}
+
+.pagio-desk-atmosphere {
+  background-color: #ECEDEF;
+  background-image:
+    radial-gradient(ellipse 60% 44% at 88% 12%, rgba(232, 242, 240, 0.58) 0%, transparent 62%),
+    radial-gradient(ellipse 48% 36% at 8% 86%, rgba(245, 243, 236, 0.65) 0%, transparent 64%),
+    linear-gradient(180deg, #F3F2EC 0%, #EFF0EC 42%, #ECEDEF 100%);
+}
+
+.pagio-band-ivory {
+  background-color: #F5F3EC;
+  background-image: linear-gradient(180deg, #F5F3EC 0%, #F2F1EA 100%);
+}
+
+.pagio-band-stone {
+  background-color: #F0F0EA;
+  background-image: linear-gradient(180deg, #F0F0EA 0%, #ECEDEF 100%);
+}
+
+.pagio-band-teal {
+  background-color: #F3F8F7;
+  background-image:
+    radial-gradient(ellipse 52% 60% at 18% 24%, rgba(200, 220, 218, 0.42) 0%, transparent 66%),
+    linear-gradient(180deg, #F3F8F7 0%, #EEF4F2 56%, #F0F0EA 100%);
+}
+
+/* Sculptural floating paper & PDF card objects (restrained dual-lighting, compositor-only motion) */
+.pagio-doc-card {
+  background: linear-gradient(155deg, #FFFFFF 0%, #FAFAF8 100%);
+  border: 1px solid rgba(23, 25, 28, 0.08);
+  box-shadow:
+    -6px -6px 14px rgba(255, 255, 255, 0.72),
+    8px 16px 28px rgba(72, 88, 92, 0.12);
+}
+
+.pagio-doc-card-soft {
+  background: linear-gradient(155deg, #FAFAF8 0%, #F1F2ED 100%);
+  border: 1px solid rgba(23, 25, 28, 0.06);
+  box-shadow: 4px 10px 22px rgba(72, 88, 92, 0.09);
+}
+
+@keyframes pagioFloatA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes pagioFloatB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 8px, 0);
+  }
+}
+
+@keyframes pagioFloatC {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+.pagio-float-slow-a {
+  animation: pagioFloatA 9.5s ease-in-out infinite;
+}
+
+.pagio-float-slow-b {
+  animation: pagioFloatB 8.2s ease-in-out infinite;
+}
+
+.pagio-float-slow-c {
+  animation: pagioFloatC 11s ease-in-out infinite;
+}
+
+/* Navigation links with smooth transform-only underline */
+.pagio-nav-link {
+  position: relative;
+  border-radius: var(--radius-control);
+  padding-inline: 0.75rem;
+  transition:
+    color var(--dur-hover) var(--ease-pagio),
+    background-color var(--dur-hover) var(--ease-pagio);
+}
+
+.pagio-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 8px;
+  height: 1.5px;
+  border-radius: 9999px;
+  background-color: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition:
+    transform var(--dur-hover) var(--ease-pagio),
+    opacity var(--dur-hover) var(--ease-pagio);
+}
+
+.pagio-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.55);
+}
+
+.pagio-nav-link:hover::after,
+.pagio-nav-link:focus-visible::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* ==========================================================================
+ * Button System — Raised / Teal / Pressed Recessed Feedback
+ * ========================================================================== */
+.pagio-btn-primary {
+  background-color: var(--color-accent);
+  background-image: linear-gradient(145deg, #0E767B 0%, #0B6B70 55%, #095C60 100%);
+  color: var(--color-paper);
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: var(--shadow-neu-teal);
+  transition:
+    transform var(--dur-hover) var(--ease-pagio),
+    opacity var(--dur-hover) var(--ease-pagio),
+    background-color var(--dur-hover) var(--ease-pagio),
+    box-shadow var(--dur-hover) var(--ease-pagio);
+}
+
+.pagio-btn-primary:hover:not(:disabled) {
+  background-image: linear-gradient(145deg, #117E82 0%, #0B6B70 60%, #08555A 100%);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-neu-teal-hover);
+}
+
+.pagio-btn-primary:active:not(:disabled) {
+  background-color: var(--color-accent-pressed);
+  background-image: none;
+  transform: scale(0.98);
+  transition-duration: var(--dur-press);
+  box-shadow: var(--shadow-neu-teal-pressed);
+}
+
+.pagio-btn-secondary {
+  background-color: var(--color-surface);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  color: var(--color-ink);
+  font-weight: 560;
+  box-shadow: var(--shadow-neu-raised-sm);
+  transition:
+    transform var(--dur-hover) var(--ease-pagio),
+    background-color var(--dur-hover) var(--ease-pagio),
+    border-color var(--dur-hover) var(--ease-pagio),
+    color var(--dur-hover) var(--ease-pagio),
+    box-shadow var(--dur-hover) var(--ease-pagio),
+    opacity var(--dur-hover) var(--ease-pagio);
+}
+
+.pagio-btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-paper);
+  border-color: rgba(11, 107, 112, 0.18);
+  color: var(--color-ink);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-neu-raised);
+}
+
+.pagio-btn-secondary:active:not(:disabled) {
+  background-color: var(--color-surface-subtle);
+  border-color: rgba(23, 25, 28, 0.06);
+  transform: scale(0.98);
+  transition-duration: var(--dur-press);
+  box-shadow: var(--shadow-neu-inset-sm);
+}
+
+.pagio-btn-secondary[data-danger='true']:hover:not(:disabled) {
+  background-color: var(--color-danger-soft);
+  border-color: rgba(196, 39, 29, 0.24);
+  color: var(--color-danger);
+}
+
+.pagio-icon-btn {
+  background-color: var(--color-surface);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: var(--shadow-neu-raised-sm);
+  transition:
+    transform var(--dur-hover) var(--ease-pagio),
+    background-color var(--dur-hover) var(--ease-pagio),
+    color var(--dur-hover) var(--ease-pagio),
+    box-shadow var(--dur-hover) var(--ease-pagio),
+    opacity var(--dur-hover) var(--ease-pagio);
+}
+
+.pagio-icon-btn:hover:not(:disabled) {
+  background-color: var(--color-paper);
+  color: var(--color-accent);
+  transform: translateY(-1px);
+}
+
+.pagio-icon-btn:active:not(:disabled) {
+  background-color: var(--color-surface-subtle);
+  box-shadow: var(--shadow-neu-inset-sm);
+  transform: scale(0.96);
+  transition-duration: var(--dur-press);
+}
+
+.pagio-btn-tertiary {
+  background-color: transparent;
+  transition:
+    color var(--dur-hover) var(--ease-pagio),
+    background-color var(--dur-hover) var(--ease-pagio),
+    transform var(--dur-press) var(--ease-pagio);
+}
+
+.pagio-btn-tertiary:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.72);
+}
+
+.pagio-btn-tertiary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Press utility for compact buttons & links */
+.pagio-press {
+  transition:
+    transform var(--dur-press) var(--ease-pagio),
+    background-color var(--dur-hover) var(--ease-pagio),
+    border-color var(--dur-hover) var(--ease-pagio),
+    color var(--dur-hover) var(--ease-pagio),
+    box-shadow var(--dur-hover) var(--ease-pagio),
+    opacity var(--dur-hover) var(--ease-pagio);
+}
+
+.pagio-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* ==========================================================================
+ * Converter Workspace & Recessed Dropzone
+ * ========================================================================== */
+.pagio-workspace {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 250, 248, 0.94) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    -8px -8px 20px rgba(255, 255, 255, 0.85),
+    10px 18px 36px rgba(96, 110, 114, 0.14),
+    0 1px 2px rgba(23, 25, 28, 0.04);
+}
+
+.pagio-dropzone {
+  background-color: #F3F8F7;
+  border: 1.5px dashed rgba(11, 107, 112, 0.30);
+  box-shadow:
+    inset 3px 3px 8px rgba(154, 168, 170, 0.16),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.90);
+  transition:
+    background-color var(--dur-drag) var(--ease-pagio),
+    border-color var(--dur-drag) var(--ease-pagio),
+    transform var(--dur-drag) var(--ease-pagio);
+}
+
+.pagio-dropzone:hover,
+.pagio-dropzone-active {
+  background-color: #EDF5F5;
+  border-color: var(--color-accent);
+}
+
+.pagio-dropzone-active {
+  transform: scale(1.004);
+}
+
+.pagio-upload-art,
+.pagio-upload-sheet-back,
+.pagio-upload-sheet-front {
+  transition: transform var(--dur-card) var(--ease-pagio);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pagio-dropzone:hover .pagio-upload-sheet-back,
+.pagio-dropzone-active .pagio-upload-sheet-back {
+  transform: rotate(-10deg) translate(-2px, -1px);
+}
+
+.pagio-dropzone:hover .pagio-upload-sheet-front,
+.pagio-dropzone-active .pagio-upload-sheet-front {
+  transform: translateY(-2px);
+}
+
+/* Subtle recessed dotted drafting well for feature illustrations */
+.pagio-dotted-bg {
+  background-color: #F2F5F6;
+  background-image: radial-gradient(rgba(11, 107, 112, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: center;
+  box-shadow: var(--shadow-neu-inset-sm);
+}
+
+/* Raised feature card with soft hover lift */
+.pagio-feature-card {
+  background-color: var(--color-surface);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: var(--shadow-neu-raised);
+  transition:
+    transform var(--dur-card) var(--ease-pagio),
+    border-color var(--dur-card) var(--ease-pagio),
+    box-shadow var(--dur-card) var(--ease-pagio);
+}
+
+.pagio-feature-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(11, 107, 112, 0.22);
+  box-shadow: var(--shadow-neu-raised-lg);
+}
+
+.pagio-feature-art {
+  transition: transform var(--dur-card) var(--ease-pagio);
+}
+
+.pagio-feature-card:hover .pagio-feature-art {
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+ * Range Sliders (CropOverlay) — Recessed track + Raised Deep Teal thumb
+ * ========================================================================== */
+.pagio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: var(--color-surface-muted);
+  box-shadow: var(--shadow-neu-inset-sm);
+  outline: none;
+}
+
+.pagio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: var(--color-accent);
+  border: 2px solid var(--color-paper);
+  box-shadow:
+    -2px -2px 5px rgba(255, 255, 255, 0.8),
+    2px 3px 7px rgba(11, 107, 112, 0.28);
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-pagio);
+}
+
+.pagio-range::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+}
+
+.pagio-range::-webkit-slider-thumb:active {
+  transform: scale(0.95);
+  background-color: var(--color-accent-pressed);
+}
+
+.pagio-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: var(--color-accent);
+  border: 2px solid var(--color-paper);
+  box-shadow:
+    -2px -2px 5px rgba(255, 255, 255, 0.8),
+    2px 3px 7px rgba(11, 107, 112, 0.28);
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-pagio);
+}
+
+.pagio-range:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+/* ==========================================================================
+ * Toggle Switch (SettingsPanel) — Tactile Neumorphic track & thumb
+ * ========================================================================== */
+.pagio-switch-track {
+  box-shadow: var(--shadow-neu-inset-sm);
+  transition:
+    background-color var(--dur-hover) var(--ease-pagio),
+    border-color var(--dur-hover) var(--ease-pagio);
+}
+
+.pagio-switch-thumb {
+  box-shadow:
+    -1px -1px 3px rgba(255, 255, 255, 0.85),
+    1px 2px 4px rgba(23, 25, 28, 0.16);
+  transition: transform var(--dur-hover) var(--ease-pagio);
+}
+
+/* ==========================================================================
+ * Sheet & Overlay Transitions
+ * ========================================================================== */
+.pagio-sheet-transition {
+  transition:
+    aspect-ratio var(--dur-sheet) var(--ease-pagio),
+    transform var(--dur-sheet) var(--ease-pagio),
+    opacity var(--dur-std) var(--ease-pagio);
+}
+
+.pagio-photo-rotate {
+  transition: transform var(--dur-sheet) var(--ease-pagio);
+}
+
+.pagio-progress-fill {
+  transition: transform var(--dur-sheet) var(--ease-pagio);
+  transform-origin: left center;
+}
+
+@keyframes pagioSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pagioFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.pagio-bottom-sheet-enter {
+  animation: pagioSheetUp var(--dur-major) var(--ease-pagio) both;
+}
+
+.pagio-overlay-enter {
+  animation: pagioFadeIn var(--dur-std) var(--ease-pagio) both;
+}
+
+/* Accessible smooth CSS accordion */
+.pagio-accordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur-accordion) var(--ease-pagio),
+    opacity var(--dur-accordion) var(--ease-pagio);
+}
+
+.pagio-accordion[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.pagio-accordion > div {
+  overflow: hidden;
+}
+
+/* Respect reduced-motion preference across all transitions & animations */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .pagio-press,
+  .pagio-btn-primary,
+  .pagio-btn-secondary,
+  .pagio-btn-tertiary,
+  .pagio-icon-btn,
+  .pagio-nav-link,
+  .pagio-nav-link::after,
+  .pagio-dropzone,
+  .pagio-upload-art,
+  .pagio-upload-sheet-back,
+  .pagio-upload-sheet-front,
+  .pagio-feature-card,
+  .pagio-feature-art,
+  .pagio-sheet-transition,
+  .pagio-photo-rotate,
+  .pagio-progress-fill,
+  .pagio-accordion,
+  .pagio-switch-track,
+  .pagio-switch-thumb,
+  .pagio-range::-webkit-slider-thumb,
+  .pagio-range::-moz-range-thumb {
+    transition: opacity var(--dur-std) linear;
+  }
+
+  .pagio-press:active:not(:disabled),
+  .pagio-btn-primary:hover:not(:disabled),
+  .pagio-btn-primary:active:not(:disabled),
+  .pagio-btn-secondary:hover:not(:disabled),
+  .pagio-btn-secondary:active:not(:disabled),
+  .pagio-icon-btn:hover:not(:disabled),
+  .pagio-icon-btn:active:not(:disabled),
+  .pagio-dropzone-active,
+  .pagio-dropzone:hover .pagio-upload-sheet-back,
+  .pagio-dropzone-active .pagio-upload-sheet-back,
+  .pagio-dropzone:hover .pagio-upload-sheet-front,
+  .pagio-dropzone-active .pagio-upload-sheet-front,
+  .pagio-feature-card:hover,
+  .pagio-feature-card:hover .pagio-feature-art {
+    transform: none;
+  }
+
+  .pagio-bottom-sheet-enter,
+  .pagio-overlay-enter {
+    animation: pagioFadeIn var(--dur-std) linear both;
+  }
+
+  .pagio-float-slow-a,
+  .pagio-float-slow-b,
+  .pagio-float-slow-c {
+    animation: none;
+    transform: none;
+  }
+}
