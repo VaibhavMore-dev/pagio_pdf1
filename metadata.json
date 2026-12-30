@@ -1,0 +1,6 @@
+{
+  "name": "Pagio",
+  "description": "Convert photos to well-formatted A4 PDFs directly on your device. No account, no document upload.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

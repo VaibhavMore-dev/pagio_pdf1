@@ -1,0 +1,12 @@
+node_modules/
+.next/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Build output and AI Studio agent files
+out/
+dist/
+.aistudio/
